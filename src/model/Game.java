@@ -30,6 +30,22 @@ public class Game {
         listeners.forEach(GameListener::onGameReset);
     }
 
+    public void restoreState(Map<Position, PlayerColor> pieces,
+                             PlayerColor currentPlayer,
+                             GameStatus status,
+                             int redMoves,
+                             int blueMoves) {
+        board.clearPieces();
+        pieces.forEach(board::placePiece);
+
+        moveCounts.put(PlayerColor.RED, redMoves);
+        moveCounts.put(PlayerColor.BLUE, blueMoves);
+        this.currentPlayer = currentPlayer;
+        this.status = status;
+
+        listeners.forEach(GameListener::onGameReset);
+    }
+
     public void addListener(GameListener listener) {
         listeners.add(Objects.requireNonNull(listener));
     }
@@ -111,7 +127,7 @@ public class Game {
         listeners.forEach(l -> l.onMoveMade(movingPlayer, move));
 
         evaluateRoundState(movingPlayer);
-        return false;
+        return true;
     }
 
     private void evaluateRoundState(PlayerColor justMoved) {
